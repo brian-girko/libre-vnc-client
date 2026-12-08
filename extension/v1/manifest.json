@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Libre VNC Client",
+  "version": "1.0.0",
+  "description": "A VNC client with TCP/TLS support through the local native messaging bridge.",
+  "permissions": [
+    "clipboardRead",
+    "clipboardWrite",
+    "nativeMessaging",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "16": "data/icons/16.png",
+    "32": "data/icons/32.png",
+    "48": "data/icons/48.png",
+    "128": "data/icons/128.png"
+  },
+  "action": {
+    "default_title": "Open Libre VNC Client",
+    "default_icon": {
+      "16": "data/icons/16.png",
+      "32": "data/icons/32.png",
+      "48": "data/icons/48.png"
+    }
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "options_page": "data/options/options.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' ws://127.0.0.1:* ws: wss:"
+  }
+}

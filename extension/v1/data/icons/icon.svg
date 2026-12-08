@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Raised Diamond V</title>
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9c9fb"/>
+      <stop offset="1" stop-color="#8ab4f8"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7aa5f2"/>
+      <stop offset="1" stop-color="#5d8fe9"/>
+    </linearGradient>
+    <linearGradient id="vface" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfe2ff"/>
+    </linearGradient>
+    <clipPath id="gem">
+      <rect x="21" y="21" width="86" height="86" rx="10" transform="rotate(45 64 64)"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#gem)">
+    <rect width="128" height="128" fill="url(#bottom)"/>
+    <!-- crown (top half) catches the light -->
+    <path d="M0 0H128V64L64 20L0 64Z" fill="url(#top)"/>
+    <!-- one darker lower facet -->
+    <path d="M128 64L64 128L0 64H64Z" fill="#0b2a5e" opacity="0.10"/>
+    <!-- table facet echoing the diamond, kept faint so the V stays in charge -->
+    <path d="M64 30L90 64L64 98L38 64Z" fill="#ffffff" opacity="0.07"/>
+    <!-- raised V: single soft shadow, clean white face -->
+    <path d="M38 39L64 95L90 39H73L64 63L55 39Z" fill="#0d2247" opacity="0.22"/>
+    <path d="M38 36L64 92L90 36H73L64 60L55 36Z" fill="url(#vface)"/>
+  </g>
+</svg>

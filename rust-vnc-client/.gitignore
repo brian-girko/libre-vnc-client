@@ -1,0 +1,4 @@
+/target/
+/vendor/**/target/
+/pkg/
+.DS_Store

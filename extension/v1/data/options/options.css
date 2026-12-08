@@ -1,0 +1,63 @@
+.options-body {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: auto;
+}
+
+.options-main {
+  display: grid;
+  width: min(100%, 54rem);
+  margin: 0 auto;
+  padding: 1rem;
+  gap: 1rem;
+}
+
+.options-card {
+  padding: 1rem;
+  border: 1px solid #34373d;
+  border-radius: 0.6rem;
+  background: #191c21;
+}
+
+.options-card h2 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.options-card form {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.options-card .field {
+  min-width: 14rem;
+  flex: 1;
+}
+
+.options-copy,
+.options-warning,
+.options-danger p {
+  color: #c7cbd1;
+  line-height: 1.5;
+}
+
+.options-warning {
+  color: #fdd663;
+}
+
+.options-danger {
+  border-color: #6b3632;
+}
+
+.master-status {
+  margin-top: 0.75rem;
+  color: #8ab4f8;
+}
+
+.options-body .status {
+  position: sticky;
+  bottom: 0;
+}

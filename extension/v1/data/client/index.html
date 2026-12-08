@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libre VNC Client</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Libre VNC Client</h1>
+    <div class="header-actions">
+      <button id="bridge-setup" type="button">Bridge: Local</button>
+      <div class="profile-group">
+        <label for="profile-select" class="visually-hidden">Profile</label>
+        <select id="profile-select" class="compact-input">
+          <option value="">Manual</option>
+        </select>
+        <div class="profile-actions">
+          <button id="save-profile" type="button">Save as new</button>
+          <button id="update-profile" type="button" hidden>Update</button>
+          <button id="delete-profile" type="button" hidden>Delete</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="profile-panel" aria-labelledby="connection-heading">
+    <h2 id="connection-heading" class="visually-hidden">Connection profile</h2>
+    <form id="connection-form">
+      <fieldset id="connection-settings" class="connection-bar">
+        <legend class="visually-hidden">Connection settings</legend>
+        <div class="compact-field host-field">
+          <label for="host">Host</label>
+          <input id="host" name="host" class="compact-input" type="text" required maxlength="253" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="compact-field port-field">
+          <label for="port">Port</label>
+          <input id="port" name="port" class="compact-input" type="number" required min="1" max="65535" value="5900" inputmode="numeric">
+        </div>
+        <div class="compact-field auth-field">
+          <label for="auth-mode">Authentication</label>
+          <select id="auth-mode" name="authMode" class="compact-input">
+            <option value="vnc">VNC password</option>
+            <option value="ard">Apple Remote Desktop</option>
+          </select>
+        </div>
+        <div class="compact-field username-field" id="username-field" hidden>
+          <label for="username">Username</label>
+          <input id="username" name="username" class="compact-input" type="text" maxlength="255" autocomplete="username" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="compact-field password-field">
+          <label for="password">Password</label>
+          <div class="password-input-wrap">
+            <input id="password" name="password" class="compact-input" type="password" maxlength="255" autocomplete="current-password">
+            <button id="password-toggle" type="button" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button id="advanced-toggle" class="compact-button" type="button" popovertarget="advanced-panel">Advanced</button>
+        <div id="advanced-panel" class="advanced-panel" popover>
+          <label class="check">
+            <input id="secure" name="secure" type="checkbox">
+            TLS-wrapped VNC
+          </label>
+          <label class="check">
+            <input id="allow-self-signed" name="allowSelfSigned" type="checkbox">
+            Allow self-signed TLS
+          </label>
+          <label class="check" title="Log connection, timeout and quality-switch diagnostics to the browser console.">
+            <input id="debug-logging" name="debugLogging" type="checkbox">
+            Debug logging
+          </label>
+          <button id="forget-password" type="button" disabled>Forget saved password</button>
+        </div>
+      </fieldset>
+    </form>
+  </section>
+
+  <div class="session-actions" aria-label="Toolbar">
+    <div class="toolbar-left" role="group" aria-label="Session actions">
+      <button id="clipboard-sync" type="button" aria-pressed="false"><span class="label-optional">Auto-</span><span class="label-optional">sync </span>clipboard: <span class="button-state">Off</span></button>
+      <button id="auto-fullscreen" type="button" aria-pressed="false"><span class="label-optional">Auto-</span>fullscreen: <span class="button-state">Off</span></button>
+      <button id="spotlight" type="button" aria-pressed="false" title="Sticky spotlight: keeps the whole screen at maximum quality while it is on (bandwidth cost). Turning it off restores the display mode quality.">Spotlight: <span class="button-state">Off</span></button>
+      <button id="full-refresh" type="button" disabled><span class="label-optional">Full </span>refresh</button>
+      <button id="ctrl-alt-del" type="button" disabled>Ctrl+Alt+Del</button>
+      <button id="paste" type="button" disabled>Paste<span class="label-optional"> clipboard</span></button>
+      <button id="copy" type="button" disabled>Copy<span class="label-optional"> remote clipboard</span></button>
+    </div>
+    <div class="toolbar-zoom">
+      <div class="zoom-controls" role="group" aria-label="Zoom controls">
+        <button id="zoom-out" type="button" disabled aria-label="Zoom out">−</button>
+        <output id="zoom-level" aria-live="off">100%</output>
+        <button id="zoom-in" type="button" disabled aria-label="Zoom in">+</button>
+        <button id="zoom-fit" type="button" disabled>Fit</button>
+      </div>
+    </div>
+    <div class="toolbar-end" role="group" aria-label="View and connection">
+      <label class="display-control" for="display-mode">Display
+        <select id="display-mode" name="displayMode" title="Switch display mode live">
+          <option value="color-auto">Color — Auto</option>
+          <option value="color-very-low">Color — Very Low</option>
+          <option value="color-low">Color — Low</option>
+          <option value="color-medium" selected>Color — Medium</option>
+          <option value="color-high">Color — High</option>
+          <option value="color-lossless">Color — Lossless</option>
+          <option value="grayscale-lossless">Grayscale — Lossless</option>
+        </select>
+      </label>
+      <button id="fullscreen" type="button" disabled>Fullscreen</button>
+      <button id="connection-toggle" type="button">Connect</button>
+    </div>
+  </div>
+
+  <p id="security-note" class="security-note" role="note">
+    Plain VNC sends credentials and screen contents without transport encryption. Use TLS when the server supports it.
+  </p>
+
+  <main id="viewer" aria-label="VNC viewer">
+    <div id="canvas-stage">
+      <canvas id="vnc-canvas" width="800" height="600" tabindex="0" aria-label="Remote desktop. Click to focus, then use the keyboard and pointer.">
+        Your browser needs Canvas support to display the remote desktop.
+      </canvas>
+    </div>
+    <button id="minibar-handle" class="minibar-handle" type="button" aria-label="Show fullscreen controls" aria-expanded="false" aria-controls="fullscreen-overlay">
+      <span aria-hidden="true"></span>
+    </button>
+    <div id="fullscreen-overlay" class="fullscreen-overlay" role="toolbar" aria-label="Fullscreen VNC controls" aria-hidden="true" inert>
+      <div class="zoom-controls" role="group" aria-label="Fullscreen zoom controls">
+        <button id="zoom-out-overlay" type="button" disabled aria-label="Zoom out">−</button>
+        <output id="zoom-level-overlay" aria-live="off">100%</output>
+        <button id="zoom-in-overlay" type="button" disabled aria-label="Zoom in">+</button>
+        <button id="zoom-fit-overlay" type="button" disabled>Fit</button>
+      </div>
+      <button id="clipboard-sync-overlay" type="button" aria-pressed="false">Clipboard sync: Off</button>
+      <button id="spotlight-overlay" type="button" aria-pressed="false" title="Sticky spotlight: keeps the whole screen at maximum quality while it is on (bandwidth cost). Turning it off restores the display mode quality.">Spotlight: Off</button>
+      <label class="display-control" for="display-mode-overlay">Display
+        <select id="display-mode-overlay" name="displayMode" title="Switch display mode live">
+          <option value="color-auto">Color — Auto</option>
+          <option value="color-very-low">Color — Very Low</option>
+          <option value="color-low">Color — Low</option>
+          <option value="color-medium" selected>Color — Medium</option>
+          <option value="color-high">Color — High</option>
+          <option value="color-lossless">Color — Lossless</option>
+          <option value="grayscale-lossless">Grayscale — Lossless</option>
+        </select>
+      </label>
+      <button id="full-refresh-overlay" type="button" disabled>Refresh</button>
+      <button id="ctrl-alt-del-overlay" type="button" disabled>Ctrl+Alt+Del</button>
+      <button id="paste-overlay" type="button" disabled>Paste</button>
+      <button id="copy-overlay" type="button" disabled>Copy</button>
+      <button id="disconnect-overlay" type="button" disabled>Disconnect</button>
+      <button id="exit-fullscreen" type="button">Exit fullscreen</button>
+    </div>
+  </main>
+
+  <div id="status" class="status">
+    <span id="status-message" class="status-message" role="status" aria-live="polite">Disconnected</span>
+    <div class="status-info">
+      <span id="connection-info" class="connection-info" hidden></span>
+      <span id="connection-speed" class="connection-speed" hidden></span>
+      <button id="master-status" class="master-status" type="button" title="Open master password options">Master password: checking…</button>
+    </div>
+  </div>
+
+  <dialog id="profile-name-dialog" aria-labelledby="profile-name-title">
+    <form id="profile-name-form">
+      <h2 id="profile-name-title">Save as new profile</h2>
+      <div class="field">
+        <label for="profile-name">Profile name</label>
+        <input id="profile-name" type="text" required maxlength="48" autocomplete="off" spellcheck="false">
+      </div>
+      <p id="profile-name-error" class="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="profile-name-cancel" type="button">Cancel</button>
+        <button type="submit">Save profile</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Confirm</h2>
+      <p id="confirm-message"></p>
+      <div class="dialog-actions">
+        <button value="cancel">Cancel</button>
+        <button value="confirm">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="master-required-dialog" aria-labelledby="master-required-title">
+    <form method="dialog">
+      <h2 id="master-required-title">Master password required</h2>
+      <p>Save a master password in extension options to encrypt this password, or continue without saving it.</p>
+      <div class="dialog-actions">
+        <button value="cancel">Cancel</button>
+        <button value="skip">Continue without password</button>
+        <button value="options">Set master password</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="master-password-dialog" aria-labelledby="master-password-title">
+    <form id="master-password-form">
+      <h2 id="master-password-title">Enter master password</h2>
+      <div class="field">
+        <label for="master-password-input">Master password</label>
+        <input id="master-password-input" type="password" required maxlength="128" autocomplete="current-password">
+      </div>
+      <p id="master-password-error" class="dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="master-password-cancel" type="button">Cancel</button>
+        <button type="submit">Unlock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="bridge-setup-dialog" aria-labelledby="bridge-setup-title">
+    <h2 id="bridge-setup-title">Connection setup</h2>
+    <p>
+      Choose how this extension reaches the VNC server. The dialog stays open
+      until the local client is ready or a remote bridge is configured and
+      verified.
+    </p>
+    <div class="bridge-methods" role="tablist" aria-label="Connection method">
+      <button id="bridge-tab-native" class="bridge-method" type="button" role="tab"
+        aria-selected="true" aria-controls="bridge-panel-native">Local native client</button>
+      <button id="bridge-tab-remote" class="bridge-method" type="button" role="tab"
+        aria-selected="false" aria-controls="bridge-panel-remote">Remote bridge</button>
+    </div>
+
+    <section id="bridge-panel-native" class="bridge-panel" role="tabpanel" aria-labelledby="bridge-tab-native">
+      <p id="native-status" class="bridge-status" role="status" aria-live="polite">Checking native client…</p>
+      <ol id="native-install-steps" class="bridge-steps" hidden>
+        <li>Download the native client for your OS from
+          <a href="https://github.com/andy-portmen/native-client/releases" target="_blank" rel="noopener">andy-portmen/native-client</a>.</li>
+        <li>Extract the downloaded package.</li>
+        <li>Run <code>install.sh</code> (Linux/macOS) or double-click <code>install.bat</code> (Windows).</li>
+        <li>Make sure <code id="native-extension-origin"></code> is in the native host's <code>allowed_origins</code> list, then check again.</li>
+      </ol>
+      <div class="dialog-actions">
+        <button id="native-check" type="button">Check again</button>
+        <button id="native-continue" type="button" disabled>Continue with local client</button>
+      </div>
+    </section>
+
+    <section id="bridge-panel-remote" class="bridge-panel" role="tabpanel" aria-labelledby="bridge-tab-remote" hidden>
+      <div class="field">
+        <label for="remote-bridge-url">Bridge server URL</label>
+        <input id="remote-bridge-url" type="text" placeholder="wss://bridge.example.com:8080/token"
+          autocomplete="off" spellcheck="false">
+      </div>
+      <p class="bridge-hint">
+        Prefer <code>wss://</code> for anything off this machine. The token in the
+        URL is the bridge's access control, and the bridge must allow this
+        extension's origin <code id="remote-extension-origin"></code>.
+      </p>
+      <p id="remote-status" class="bridge-status" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="remote-verify" type="button">Allow &amp; verify</button>
+        <button id="remote-continue" type="button" disabled>Continue with remote bridge</button>
+      </div>
+    </section>
+
+    <div class="dialog-actions bridge-footer">
+      <button id="bridge-close" type="button" hidden>Close</button>
+    </div>
+  </dialog>
+
+  <script src="callbacks.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libre VNC Client Options</title>
+  <link rel="stylesheet" href="../client/styles.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body class="options-body">
+  <header class="app-header">
+    <h1>Libre VNC Client Options</h1>
+    <button id="back-to-client" type="button">Back to client</button>
+  </header>
+
+  <main class="options-main">
+    <section class="options-card" aria-labelledby="master-heading">
+      <h2 id="master-heading">Master password</h2>
+      <p class="options-copy">
+        The master password protects saved VNC credentials. Only a PBKDF2 hash is stored persistently to verify it.
+        After unlock, the master password is cached in extension session storage until the browser session ends.
+        Profile passwords are encrypted with AES-GCM and are never stored as plaintext.
+      </p>
+      <p class="options-warning">
+        Use a strong, unique master password. Encryption protects local storage from casual inspection,
+        but cannot protect against malicious extension code or a compromised browser profile.
+      </p>
+      <div id="master-status" class="master-status" role="status" aria-live="polite">Loading…</div>
+    </section>
+
+    <section id="set-master-section" class="options-card" aria-labelledby="set-master-heading">
+      <h2 id="set-master-heading">Set master password</h2>
+      <form id="set-master-form">
+        <div class="field">
+          <label for="new-master">New master password</label>
+          <input id="new-master" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="confirm-master">Confirm master password</label>
+          <input id="confirm-master" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </div>
+        <button type="submit">Set master password</button>
+      </form>
+    </section>
+
+    <section id="manage-master-section" class="options-card" aria-labelledby="change-master-heading" hidden>
+      <h2 id="change-master-heading">Change master password</h2>
+      <form id="change-master-form">
+        <div class="field">
+          <label for="current-master">Current master password</label>
+          <input id="current-master" type="password" required maxlength="128" autocomplete="current-password">
+        </div>
+        <div class="field">
+          <label for="replacement-master">New master password</label>
+          <input id="replacement-master" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="replacement-confirm">Confirm new master password</label>
+          <input id="replacement-confirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </div>
+        <button type="submit">Change master password</button>
+      </form>
+    </section>
+
+    <section id="remove-master-section" class="options-card options-danger" aria-labelledby="remove-heading" hidden>
+      <h2 id="remove-heading">Remove master password</h2>
+      <p>This deletes every saved profile password. Profiles and other settings are kept.</p>
+      <form id="remove-master-form">
+        <div class="field">
+          <label for="remove-current-master">Current master password</label>
+          <input id="remove-current-master" type="password" required maxlength="128" autocomplete="current-password">
+        </div>
+        <button type="submit">Remove master password and saved credentials</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="options-status" class="status" role="status" aria-live="polite"></div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

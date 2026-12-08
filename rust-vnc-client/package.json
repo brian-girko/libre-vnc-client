@@ -1,0 +1,8 @@
+{
+  "name": "libre-vnc-client-extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}
